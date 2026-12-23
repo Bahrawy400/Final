@@ -1,0 +1,46 @@
+{% extends 'tpl_base.html' %}{% block content %}
+<h1>إدارة المأموريات</h1>
+<section class="panel"><p>المأموريات تكليفات عمل خارج مقر الموظف، ولا تُخصم من أي رصيد إجازات. يُحسب عدد الأيام تلقائيًا من الأحد إلى الخميس، مع استبعاد الجمعة والسبت، ولا يتطلب إدخال عدد الأيام يدويًا.</p>
+<form method="post" class="grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>الموظف<select name="employee_id" required>{% for e in employees %}<option value="{{ e.id }}">{{ e.code }} - {{ e.name }}</option>{% endfor %}</select></label>
+<label>من<input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" class="date-input" name="start_date" required></label><label>إلى<input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" class="date-input" name="end_date" required></label>
+<label>أيام العمل المحتسبة تلقائيًا<input type="text" id="mission-days-preview" value="—" readonly aria-live="polite"></label>
+<label>جهة المأمورية / الفرع<input name="destination"></label><label>ملاحظات<input name="notes"></label><button>تسجيل المأمورية</button></form></section>
+<section class="panel"><div class="section-heading"><h2>سجل المأموريات</h2><a class="button secondary" href="{{ url_for('main.export_missions_pdf') }}">تصدير التقرير PDF</a></div><div class="table-wrap"><table><tr><th>رقم الموظف</th><th>اسم الموظف</th><th>من</th><th>إلى</th><th>المدة</th><th>الجهة</th><th>ملاحظات</th><th>الإجراء</th></tr>
+{% for m in rows %}<tr><td>{{ m.employee.code }}</td><td>{{ m.employee.name }}</td><td>{{ m.start_date.strftime('%d/%m/%Y') }}</td><td>{{ m.end_date.strftime('%d/%m/%Y') }}</td><td>{{ m.days }}</td><td>{{ m.destination }}</td><td>{{ m.notes }}</td><td><form method="post" action="{{ url_for('main.mission_cancel',mid=m.id) }}" onsubmit="return confirm('إلغاء المأمورية؟')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small danger">إلغاء</button></form></td></tr>{% else %}<tr><td colspan="8">لا توجد مأموريات مسجلة.</td></tr>{% endfor %}</table></div></section>
+
+<script>
+(() => {
+  const form = document.querySelector('form.grid');
+  if (!form) return;
+  const startInput = form.querySelector('[name="start_date"]');
+  const endInput = form.querySelector('[name="end_date"]');
+  const preview = document.getElementById('mission-days-preview');
+  const parseDate = (value) => {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value || '').trim());
+    if (!match) return null;
+    const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return date;
+  };
+  const updateDays = () => {
+    const start = parseDate(startInput.value);
+    const end = parseDate(endInput.value);
+    if (!start || !end || end < start) { preview.value = '—'; return; }
+    let count = 0;
+    for (let day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+      const weekday = day.getUTCDay();
+      if (weekday !== 5 && weekday !== 6) count++;
+    }
+    preview.value = String(count);
+  };
+  startInput.addEventListener('input', updateDays);
+  endInput.addEventListener('input', updateDays);
+  startInput.addEventListener('change', updateDays);
+  endInput.addEventListener('change', updateDays);
+  updateDays();
+})();
+</script>
+
+{% endblock %}

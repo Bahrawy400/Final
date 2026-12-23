@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<rect width="600" height="600" fill="#000"/>
+<g fill="#ff4b0b">
+<path d="M265 38h55L195 352h-55z"/><path d="M365 38h55L295 352h-55z"/><path d="M465 38h55L395 250h105L150 570l155-270h-55z"/>
+</g>
+<g fill="#555" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">
+<text x="300" y="410" font-size="32">وزارة الكهرباء والطاقة المتجددة</text>
+<path d="M70 430H530" stroke="#555" stroke-width="5"/>
+<text x="300" y="470" font-size="27">الشركة القابضة لكهرباء مصر</text>
+</g></svg>

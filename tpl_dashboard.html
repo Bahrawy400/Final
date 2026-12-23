@@ -1,0 +1,20 @@
+{% extends 'tpl_base.html' %}{% block content %}
+<h1>لوحة التحكم</h1>
+<div class="cards">
+  <div class="card"><b>{{ employees|length }}</b><span>إجمالي الموظفين النشطين</span></div>
+  <div class="card"><b>{{ active_leaves|length }}</b><span>موظفون في إجازة حاليًا</span></div>
+</div>
+<section class="panel">
+  <h2>حالة الموظفين وأرصدة الإجازات</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>رقم الموظف</th><th>اسم الموظف</th><th>الحالة اليوم</th><th>إجمالي الرصيد</th><th>المستخدم</th><th>المتبقي</th><th>أيام المأمورية الحالية</th></tr></thead>
+    <tbody>{% for row in dashboard_rows %}
+    <tr>
+      <td>{{ row.employee.code }}</td><td>{{ row.employee.name }}</td>
+      <td>{% if row.on_leave %}<span class="status-badge on-leave">في إجازة{% elif row.on_mission %}<span class="status-badge on-leave">في مأمورية{% else %}<span class="status-badge available">على رأس العمل{% endif %}</span></td>
+      <td>{{ row.entitled }}</td><td>{{ row.used }}</td><td><b class="{% if row.remaining < 0 %}negative{% endif %}">{{ row.remaining }}</b></td><td>{{ row.mission }}</td>
+    </tr>
+    {% else %}<tr><td colspan="7">لا يوجد موظفون نشطون.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
